@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>mini-stream — David Liu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Bangers&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+
+<div class="detail-topbar">
+  <a href="../" class="logo-link"><span class="logo" style="font-size:20px;">David Liu</span></a>
+  <div class="detail-topbar-right">
+    <a href="../#projects" class="back-link">← All Projects</a>
+    <button id="theme-toggle" class="theme-toggle">Dark Mode</button>
+  </div>
+</div>
+
+<main class="detail-main">
+
+  <div class="detail-status">In Progress</div>
+  <h1 class="detail-title">mini-stream</h1>
+  <p class="detail-tagline">
+    A streaming data platform I'm building from scratch in Java, with a log broker modeled
+    on Kafka and a stream processor modeled on Flink. It runs on real data from live
+    <a href="doodle-room">Doodle Room</a> Pictionary games and my
+    <a href="doodle-ai-player">AI player</a>, and turns it into game analytics like which
+    words are hardest and how fast people guess.
+  </p>
+
+  <div class="detail-tags">
+    <span class="tag">Java</span>
+    <span class="tag">Stream Processing</span>
+    <span class="tag">Distributed Systems</span>
+    <span class="tag">Data Engineering</span>
+  </div>
+
+  <div class="detail-actions">
+    <a href="https://github.com/dvdliu/doodle-room-analytics" target="_blank" class="detail-action primary">View on GitHub →</a>
+  </div>
+
+<!--
+  AI Usage section goes here, like the other project pages. Write it in your own words
+  before publishing, then uncomment it.
+
+  <div class="detail-section">
+    <div class="detail-section-label">AI Usage</div>
+    <div class="detail-body">
+      <p>
+      </p>
+    </div>
+  </div>
+-->
+
+  <div class="detail-section">
+    <div class="detail-section-label">Overview</div>
+    <div class="detail-body">
+      <p>
+        Most of the time Kafka and Flink are black boxes you configure. I wanted to know
+        what's actually inside them, so I'm building smaller versions of both and pointing
+        them at data I care about. Doodle Room already sends an event for every turn, guess,
+        and stroke, and the AI player reports how long Claude took and what each guess cost.
+        That gives the pipeline real, messy input with duplicates and late events, instead of
+        a clean demo dataset.
+      </p>
+      <p>
+        The end goal is a dashboard of game analytics, including how the AI player compares
+        with humans, like how many strokes it needs before it guesses right. After that I
+        plan to run the same pipeline on real Kafka and Flink and compare the numbers, to
+        check that the from-scratch parts hold up.
+      </p>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <div class="detail-section-label">Implementation</div>
+    <div class="detail-body">
+      <p>
+        Events come in through an HTTP ingest gateway that checks each one and sends bad
+        ones to a dead letter topic. The broker stores every topic partition as an
+        append-only log split into segments, with a sparse offset index and a checksum on
+        every record, so it can recover cleanly after a crash. Consumers commit their offsets
+        into the broker's own log, the same way Kafka does, so there's no second database to
+        keep in sync.
+      </p>
+      <p>
+        On top of that sits a small dataflow engine with a Flink style API. Jobs read from
+        the broker, key and window the events by event time, and keep per-key state. It
+        already supports parallel operators, watermarks, tumbling windows with late data
+        handling, keyed state with time to live, and interval joins. The first job counts
+        stats per word, and I'm currently writing its results into SQLite.
+      </p>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <div class="detail-section-label">Challenges &amp; Lessons Learned</div>
+    <div class="detail-body">
+      <p>
+        Checkpointing was the hardest part so far. It follows Flink's design, which comes
+        from the Chandy-Lamport snapshot algorithm. Sources save their offsets and send a
+        barrier downstream, and each operator waits until the barrier has arrived on every
+        input before saving its state. That gives a consistent cut, so after a crash the job
+        restores its state and rereads from the saved offsets without losing or double
+        counting anything.
+      </p>
+      <p>
+        Watermarks taught me a lot too. With only a few games running, some partitions sit
+        empty, and a quiet partition holds the watermark back so no window ever closes. The
+        fix was to mark partitions idle after a timeout and leave them out of the minimum.
+        Backpressure ended up being simple once I saw it. Every subtask reads from a bounded
+        queue, so when one operator falls behind, everything upstream blocks and the broker
+        just holds the backlog.
+      </p>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <div class="detail-section-label">Tech Stack</div>
+    <div class="detail-stack">
+      <span class="tag">Java</span>
+      <span class="tag">Maven</span>
+      <span class="tag">Gson</span>
+      <span class="tag">SQLite</span>
+      <span class="tag">TCP</span>
+      <span class="tag">HTTP</span>
+    </div>
+  </div>
+
+  <div class="detail-nav-footer">
+    <a href="../#projects" class="back-link">← Back to all projects</a>
+    <a href="https://github.com/dvdliu/doodle-room-analytics" target="_blank" class="detail-action secondary">GitHub →</a>
+  </div>
+
+</main>
+
+<script src="../script.js"></script>
+</body>
+</html>
