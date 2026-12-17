@@ -42,6 +42,10 @@
     <a href="https://github.com/dvdliu/doodle-room-analytics" target="_blank" class="detail-action primary">View on GitHub →</a>
   </div>
 
+  <div class="detail-cover">
+    <img src="../images/streaming-dashboard.png" alt="The analytics dashboard. A row of numbers shows 155 active rooms, 678 active players, 31.2% AI guess accuracy, 2.8 second AI p95 latency, and 4,335 tokens per right AI guess. Below are a line chart of active rooms, bar charts comparing AI and human guessers and drawers, the hardest and easiest words, and a table of the words the AI misses most." />
+  </div>
+
 <!--
   AI Usage section goes here, like the other project pages. Write it in your own words
   before publishing, then uncomment it.
@@ -176,14 +180,22 @@
         answers success once the broker has stored the whole batch, so a client that retries
         after a failure might send duplicates, which is fine because every event has an id.
       </p>
-      <img class="detail-diagram" src="../images/streaming-analytics-diagram.svg" alt="Doodle Room's server, the AI player, and a load generator post events to an ingest gateway, which sends malformed events to dead-letters and the rest to raw-events. A cleaning job drops duplicates, normalizes fields, and routes events to game-events, strokes, and ai-events topics. Analytics jobs read those topics and upsert results into SQLite for a planned dashboard. The word stats job is built and the other jobs and the dashboard are planned." />
+      <img class="detail-diagram" src="../images/streaming-analytics-diagram.svg" alt="Doodle Room's server, the AI player, and a load generator post events to an ingest gateway, which sends malformed events to dead-letters and the rest to raw-events. A cleaning job drops duplicates, normalizes fields, and routes events to game-events, strokes, and ai-events topics. The analytics job reads game-events and ai-events and upserts results into SQLite, which a dashboard reads." />
       <p>
         The cleaning job is the transform step. Keyed by room, it drops any event id it has
         already seen in the last ten minutes, sends events with missing payload fields to
         dead letters, normalizes words and room codes, records how long each event took to
         arrive, and routes events into separate topics for game events, strokes, and AI
-        telemetry. The first analytics job, word stats, groups finished turns by word in one
-        minute windows to work out how hard each word is.
+        telemetry.
+      </p>
+      <p>
+        The analytics job runs every analysis as one job graph and writes six tables. Tumbling
+        windows work out how hard each word is, how often AI and human guessers are right, and
+        how often each one's drawings get guessed. A sliding window counts the rooms and
+        players active right now. The hardest part is scoring the AI, because the AI's guess
+        event doesn't know the word. So each AI guess is joined by turn id with the turn's end
+        event within ten minutes, which names the word, and that feeds the AI's accuracy,
+        latency, and token cost per correct guess.
       </p>
       <p>
         Results go to SQLite through an upsert sink, which commits a transaction each time a
@@ -191,7 +203,14 @@
         the failure are sent again during replay, but because each one is an upsert keyed by
         word and window, writing it twice leaves the same row. That's how the pipeline gets
         exactly-once results out of at-least-once delivery. The database runs in WAL mode so
-        a dashboard can read while jobs write.
+        the dashboard can read while jobs write.
+      </p>
+      <p>
+        The dashboard at the top of this page is a small Java server with one JSON endpoint
+        that the page polls every five seconds, drawn with plain HTML and SVG. Blue always
+        means AI and orange always means human, from a palette checked for color blindness,
+        and every chart has a table view and a dark mode. The screenshot shows a minute of
+        the load generator's simulated games, not real players.
       </p>
       <p>
         To test all of this without needing people to play, a load generator plays many
@@ -201,10 +220,8 @@
         events, duplicates, and late events, and a seed makes every run repeatable.
       </p>
       <p>
-        Next up are the rest of the jobs, a turn summary, active rooms, AI versus human
-        accuracy, and joining each AI guess with the server's verdict to see how many strokes
-        the AI needs, followed by a dashboard. After that I plan to run the same events and
-        jobs on real Kafka and Flink and benchmark the two side by side.
+        Next up is running the same events and jobs on real Kafka and Flink and benchmarking
+        the two side by side.
       </p>
     </div>
   </div>
