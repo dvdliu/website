@@ -912,6 +912,16 @@ section:last-child { border-bottom: none; }
   margin-bottom: 28px;
 }
 
+.detail-live-note {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  max-width: 680px;
+  margin-bottom: 16px;
+}
+.detail-live-note a { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.detail-live-note span { display: block; font-size: 13px; color: var(--ink-muted); }
+
 .detail-tags {
   display: flex;
   flex-wrap: wrap;
