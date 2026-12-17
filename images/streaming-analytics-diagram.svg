@@ -1,0 +1,116 @@
+<svg viewBox="0 0 900 490" xmlns="http://www.w3.org/2000/svg" font-family="'Space Grotesk', 'Helvetica Neue', Arial, sans-serif">
+  <rect x="3" y="3" width="894" height="484" rx="18" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+
+  <text x="450" y="36" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="0.05em" fill="#6b6b65">FROM A PICTIONARY TURN TO A ROW IN SQLITE</text>
+
+  <!-- Sources -->
+  <text x="99" y="68" text-anchor="middle" font-size="10.5" fill="#6b6b65">event sources</text>
+  <g fill="#111111" text-anchor="middle" font-size="12" font-weight="700">
+    <rect x="24" y="78" width="150" height="44" rx="10" fill="#ffd93d" stroke="#111111" stroke-width="2.5"/>
+    <text x="99" y="105">Doodle Room server</text>
+    <rect x="24" y="132" width="150" height="44" rx="10" fill="#ffd93d" stroke="#111111" stroke-width="2.5"/>
+    <text x="99" y="159">AI player telemetry</text>
+    <rect x="24" y="186" width="150" height="44" rx="10" fill="#ffd93d" stroke="#111111" stroke-width="2.5"/>
+    <text x="99" y="213">Load generator</text>
+  </g>
+  <g stroke="#111111" stroke-width="2.5" fill="none">
+    <path d="M 174 100 C 195 100, 200 140, 216 142" marker-end="url(#arrow)"/>
+    <path d="M 174 154 L 216 154" marker-end="url(#arrow)"/>
+    <path d="M 174 208 C 195 208, 200 168, 216 166" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- Ingest gateway -->
+  <rect x="222" y="100" width="150" height="110" rx="12" fill="#fdfaf3" stroke="#111111" stroke-width="2.5"/>
+  <g text-anchor="middle" fill="#111111">
+    <text x="297" y="128" font-size="14" font-weight="700">Ingest gateway</text>
+    <text x="297" y="148" font-size="10.5">POST /v1/events</text>
+    <text x="297" y="164" font-size="10.5">checks each envelope</text>
+    <text x="297" y="180" font-size="10.5">against a schema file</text>
+  </g>
+
+  <!-- Dead letters -->
+  <path d="M 297 210 L 297 256" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="305" y="238" font-size="10.5" fill="#6b6b65">malformed</text>
+  <rect x="222" y="262" width="150" height="46" rx="10" fill="#ff8a5b" stroke="#111111" stroke-width="2.5"/>
+  <text x="297" y="283" text-anchor="middle" font-size="13" font-weight="700" fill="#111111">dead-letters</text>
+  <text x="297" y="299" text-anchor="middle" font-size="10" fill="#111111">kept with the reason</text>
+
+  <!-- raw-events -->
+  <path d="M 372 155 L 414 155" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="420" y="130" width="110" height="50" rx="10" fill="#f5f0e3" stroke="#111111" stroke-width="2.5"/>
+  <text x="475" y="152" text-anchor="middle" font-size="13" font-weight="700" fill="#111111">raw-events</text>
+  <text x="475" y="169" text-anchor="middle" font-size="10" fill="#111111">keyed by room</text>
+
+  <!-- Cleaning job -->
+  <path d="M 530 155 L 572 155" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="578" y="96" width="180" height="118" rx="12" fill="#6dc9c1" stroke="#111111" stroke-width="2.5"/>
+  <g text-anchor="middle" fill="#111111">
+    <text x="668" y="122" font-size="14" font-weight="700">Cleaning job</text>
+    <text x="668" y="143" font-size="10.5">drops repeated event ids</text>
+    <text x="668" y="159" font-size="10.5">normalizes words and rooms</text>
+    <text x="668" y="175" font-size="10.5">adds ingest lag</text>
+    <text x="668" y="191" font-size="10.5">routes by kind</text>
+  </g>
+  <path d="M 578 196 C 520 206, 450 280, 380 285" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  <text x="452" y="302" text-anchor="middle" font-size="10.5" fill="#6b6b65">bad payloads</text>
+
+  <!-- Clean topics -->
+  <g stroke="#111111" stroke-width="2.5" fill="none">
+    <path d="M 612 214 L 612 244" marker-end="url(#arrow)"/>
+    <path d="M 714 214 L 714 244" marker-end="url(#arrow)"/>
+    <path d="M 748 214 C 760 228, 819 226, 819 244" marker-end="url(#arrow)"/>
+  </g>
+  <g text-anchor="middle" font-size="12" font-weight="700" fill="#111111">
+    <rect x="560" y="250" width="104" height="40" rx="10" fill="#f5f0e3" stroke="#111111" stroke-width="2.5"/>
+    <text x="612" y="275">game-events</text>
+    <rect x="674" y="250" width="80" height="40" rx="10" fill="#f5f0e3" stroke="#111111" stroke-width="2.5"/>
+    <text x="714" y="275">strokes</text>
+    <rect x="764" y="250" width="110" height="40" rx="10" fill="#f5f0e3" stroke="#111111" stroke-width="2.5"/>
+    <text x="819" y="275">ai-events</text>
+  </g>
+  <g stroke="#111111" stroke-width="2.5" fill="none">
+    <path d="M 612 290 L 612 324" marker-end="url(#arrow)"/>
+    <path d="M 714 290 L 714 324" marker-end="url(#arrow)"/>
+    <path d="M 819 290 L 819 324" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- Analytics jobs -->
+  <rect x="430" y="330" width="446" height="86" rx="12" fill="#f5f0e3" stroke="#111111" stroke-width="2.5"/>
+  <text x="448" y="353" font-size="13" font-weight="700" fill="#111111">Analytics jobs</text>
+  <text x="858" y="353" text-anchor="end" font-size="10.5" fill="#6b6b65">windows, keyed state, interval joins</text>
+  <g text-anchor="middle" font-size="11" font-weight="700" fill="#111111">
+    <rect x="448" y="366" width="84" height="34" rx="8" fill="#ffd93d" stroke="#111111" stroke-width="2"/>
+    <text x="490" y="387">word stats</text>
+    <rect x="540" y="366" width="100" height="34" rx="8" fill="#fdfaf3" stroke="#111111" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="590" y="387">turn summary</text>
+    <rect x="648" y="366" width="96" height="34" rx="8" fill="#fdfaf3" stroke="#111111" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="696" y="387">AI vs human</text>
+    <rect x="752" y="366" width="112" height="34" rx="8" fill="#fdfaf3" stroke="#111111" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="808" y="387">AI guess quality</text>
+  </g>
+
+  <!-- SQLite and dashboard -->
+  <path d="M 430 375 L 386 375" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <rect x="230" y="345" width="150" height="60" rx="12" fill="#7b8cff" stroke="#111111" stroke-width="2.5"/>
+  <text x="305" y="370" text-anchor="middle" font-size="14" font-weight="700" fill="#111111">SQLite</text>
+  <text x="305" y="389" text-anchor="middle" font-size="10.5" fill="#111111">one upsert per key</text>
+
+  <path d="M 230 375 L 186 375" stroke="#111111" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  <rect x="30" y="345" width="150" height="60" rx="12" fill="#fdfaf3" stroke="#111111" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="105" y="370" text-anchor="middle" font-size="14" font-weight="700" fill="#111111">Dashboard</text>
+  <text x="105" y="389" text-anchor="middle" font-size="10.5" fill="#111111">game and AI panels</text>
+
+  <!-- Legend -->
+  <line x1="24" y1="434" x2="876" y2="434" stroke="#111111" stroke-width="1" stroke-dasharray="2 4"/>
+  <rect x="40" y="448" width="30" height="20" rx="5" fill="#ffd93d" stroke="#111111" stroke-width="2"/>
+  <text x="80" y="463" font-size="11" fill="#111111">built</text>
+  <rect x="130" y="448" width="30" height="20" rx="5" fill="#fdfaf3" stroke="#111111" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="170" y="463" font-size="11" fill="#111111">planned</text>
+  <text x="876" y="463" text-anchor="end" font-size="11" fill="#6b6b65">topics are partitioned by room code, so each room stays in order</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#111111"/>
+    </marker>
+  </defs>
+</svg>

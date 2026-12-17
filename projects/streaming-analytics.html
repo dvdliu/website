@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Streaming Analytics Platform — David Liu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Bangers&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+
+<div class="detail-topbar">
+  <a href="../" class="logo-link"><span class="logo" style="font-size:20px;">David Liu</span></a>
+  <div class="detail-topbar-right">
+    <a href="../#projects" class="back-link">← All Projects</a>
+    <button id="theme-toggle" class="theme-toggle">Dark Mode</button>
+  </div>
+</div>
+
+<main class="detail-main">
+
+  <div class="detail-status">In Progress</div>
+  <h1 class="detail-title">Streaming Analytics Platform</h1>
+  <p class="detail-tagline">
+    A Kafka-style log broker and a Flink-style stream processor, both built from scratch in
+    Java, running a real-time analytics pipeline on live data from
+    <a href="doodle-room">Doodle Room</a> Pictionary games and my
+    <a href="doodle-ai-player">AI player</a>. It answers questions like which words are
+    hardest, how fast people guess, and how the AI compares with humans.
+  </p>
+
+  <div class="detail-tags">
+    <span class="tag">Java</span>
+    <span class="tag">Stream Processing</span>
+    <span class="tag">Fault Tolerance</span>
+    <span class="tag">Data Engineering</span>
+  </div>
+
+  <div class="detail-actions">
+    <a href="https://github.com/dvdliu/doodle-room-analytics" target="_blank" class="detail-action primary">View on GitHub →</a>
+  </div>
+
+<!--
+  AI Usage section goes here, like the other project pages. Write it in your own words
+  before publishing, then uncomment it.
+
+  <div class="detail-section">
+    <div class="detail-section-label">AI Usage</div>
+    <div class="detail-body">
+      <p>
+      </p>
+    </div>
+  </div>
+-->
+
+  <div class="detail-section">
+    <div class="detail-section-label">Overview</div>
+    <div class="detail-body">
+      <p>
+        Most of the time Kafka and Flink are black boxes you configure. I wanted to know
+        what's actually inside them, so I'm building smaller versions of both and pointing
+        them at data I care about. Doodle Room sends an event for every turn, guess, and
+        stroke, and the AI player reports how long Claude took and what each guess cost. That
+        gives the pipeline real, messy input with duplicates and late events, instead of a
+        clean demo dataset.
+      </p>
+      <p>
+        The project has three layers. The broker stores events durably and lets many readers
+        consume them at their own pace. The stream engine runs jobs over those events with
+        windows, state, and checkpoints that survive crashes. The analytics pipeline is the
+        actual app on top, from the HTTP endpoint the games post to, down to rows in SQLite.
+        Only that last layer knows anything about games, so the broker and engine are general
+        purpose.
+      </p>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <div class="detail-section-label">The Broker, Modeled on Kafka</div>
+    <div class="detail-body">
+      <p>
+        The broker is a TCP server with its own binary protocol, plus a Java producer,
+        consumer, and admin client. Each topic is split into partitions, and each partition is
+        an append-only log. Every record gets an offset, its position in that log. That one
+        idea does a lot of work. A consumer's whole state is a single number per partition,
+        reads are sequential file reads, and any number of consumers can read the same data at
+        their own pace without the broker tracking who has seen what.
+      </p>
+      <img class="detail-diagram" src="../images/streaming-broker-diagram.svg" alt="A producer appends records to one partition of the broker. The partition is a log of numbered records split into a full segment and an active segment, each with a sparse index pointing at every few kilobytes. Two consumers read from different offsets with long poll fetches and commit their offsets into the internal consumer offsets topic." />
+      <p>
+        On disk, a partition is a series of segment files that roll over at a size limit. Each
+        segment has a sparse index with about one entry per 4 KB, so the whole index fits in
+        memory, and a read jumps to the nearest entry and scans forward at most 4 KB. Every
+        record carries a CRC32C checksum. After a crash the broker rescans the newest segment
+        and cuts it off at the first torn or corrupt record, and after a clean shutdown it
+        trusts the saved index and skips the scan.
+      </p>
+      <p>
+        Consumers commit their offsets into an internal <code>__consumer_offsets</code> topic
+        in the broker's own log, which is replayed on startup. Kafka does the same thing, so
+        there's no second database to keep in sync. A fetch with nothing to return waits on
+        the broker until new data arrives or a timeout passes, so an idle consumer costs one
+        open request instead of a busy polling loop. On the other side, the producer batches
+        records per partition and sends a batch when it's full or its oldest record has waited
+        a few milliseconds. Records with the same key always land in the same partition, which
+        is how each game room's events stay in order.
+      </p>
+      <p>
+        Some things are deliberately simplified. There's one broker with no replication,
+        consumers are assigned partitions directly instead of through group rebalancing, and
+        each connection gets its own thread, which is fine for tens of clients but not
+        thousands.
+      </p>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <div class="detail-section-label">The Stream Engine, Modeled on Flink</div>
+    <div class="detail-body">
+      <p>
+        The engine has a Flink style API. You describe a job as a chain of operators like
+        <code>filter</code>, <code>keyBy</code>, <code>window</code>, and
+        <code>aggregate</code>, and nothing runs until the job is executed. Then each operator
+        becomes several parallel subtasks, each on its own thread. A subtask reads from one
+        bounded queue, which is where backpressure comes from. When an operator falls behind,
+        its queue fills, the subtasks writing to it block, and the slowdown travels back to the
+        source, which simply stops reading. Memory stays flat no matter how far behind a job
+        gets, and the broker holds the backlog.
+      </p>
+      <img class="detail-diagram" src="../images/streaming-engine-diagram.svg" alt="The word stats job. Three broker partitions feed three source subtasks, which feed three filter subtasks, which are hashed by word into three window subtasks that write to a SQLite sink. A checkpoint coordinator triggers checkpoint 7 at the sources, barrier B7 flows between records toward the filters, and window subtasks send their state back once B7 has arrived on every input." />
+      <p>
+        Jobs run on event time, when something happened in the game, not when it arrived.
+        Watermarks track how far event time has progressed. Each partition is in order on its
+        own, but partitions can be far apart in time, so the source tracks a watermark per
+        partition and sends the smallest, and every operator does the same across its inputs.
+        With only a few games running, some partitions sit empty and would hold the watermark
+        back forever, so a partition that stays quiet past a timeout is marked idle and left
+        out of the minimum.
+      </p>
+      <p>
+        Windows keep accumulators instead of records, so a window covering a million turns
+        costs one small object. Each window has a timer at its end to fire it and another at
+        its end plus the allowed lateness to delete it. A record that lands between the two
+        updates the result and fires it again, and anything later goes to a side output so
+        it's counted instead of silently lost. For logic windows don't cover, there's keyed
+        state with time to live, keyed process functions, and interval joins that match events
+        from two streams that happen close together in time.
+      </p>
+      <p>
+        Checkpoints follow Flink's design, which comes from the Chandy-Lamport snapshot
+        algorithm. A coordinator asks each source to start checkpoint 7. The source saves its
+        offsets and sends a barrier, B7, down every output. When an operator sees B7 on one
+        input, it holds back anything after it on that input until B7 has arrived on all of
+        them, then saves its state and passes B7 on. That's called alignment, and it gives a
+        consistent cut, where everything before the barriers is in the saved state and
+        everything after is still unread at the saved offsets. The checkpoint is written to a
+        temporary file and renamed into place, so a crash halfway through leaves the previous
+        one intact. When a subtask fails, the whole job is rebuilt from the latest checkpoint
+        and the sources rewind to the saved offsets.
+      </p>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <div class="detail-section-label">The Analytics Pipeline</div>
+    <div class="detail-body">
+      <p>
+        This is the part that knows about games. Doodle Room's server and the AI player post
+        batches of JSON events to an HTTP ingest gateway. The gateway only checks the shared
+        envelope against a schema file, like a known source and type, an event id, a room code,
+        and a recent event time, then produces each event to a <code>raw-events</code> topic
+        keyed by room. Anything malformed goes to a <code>dead-letters</code> topic with the
+        reason attached, so bad data can be inspected instead of disappearing. The gateway only
+        answers success once the broker has stored the whole batch, so a client that retries
+        after a failure might send duplicates, which is fine because every event has an id.
+      </p>
+      <img class="detail-diagram" src="../images/streaming-analytics-diagram.svg" alt="Doodle Room's server, the AI player, and a load generator post events to an ingest gateway, which sends malformed events to dead-letters and the rest to raw-events. A cleaning job drops duplicates, normalizes fields, and routes events to game-events, strokes, and ai-events topics. Analytics jobs read those topics and upsert results into SQLite for a planned dashboard. The word stats job is built and the other jobs and the dashboard are planned." />
+      <p>
+        The cleaning job is the transform step. Keyed by room, it drops any event id it has
+        already seen in the last ten minutes, sends events with missing payload fields to
+        dead letters, normalizes words and room codes, records how long each event took to
+        arrive, and routes events into separate topics for game events, strokes, and AI
+        telemetry. The first analytics job, word stats, groups finished turns by word in one
+        minute windows to work out how hard each word is.
+      </p>
+      <p>
+        Results go to SQLite through an upsert sink, which commits a transaction each time a
+        checkpoint barrier reaches it. After a crash, results between the last checkpoint and
+        the failure are sent again during replay, but because each one is an upsert keyed by
+        word and window, writing it twice leaves the same row. That's how the pipeline gets
+        exactly-once results out of at-least-once delivery. The database runs in WAL mode so
+        a dashboard can read while jobs write.
+      </p>
+      <p>
+        To test all of this without needing people to play, a load generator plays many
+        simulated games at once and posts their events through the real gateway. The games
+        are shaped like real play. Easy words get guessed more often, guesses improve as the
+        drawing fills in, and the AI does worse on hard words. It can also mix in malformed
+        events, duplicates, and late events, and a seed makes every run repeatable.
+      </p>
+      <p>
+        Next up are the rest of the jobs, a turn summary, active rooms, AI versus human
+        accuracy, and joining each AI guess with the server's verdict to see how many strokes
+        the AI needs, followed by a dashboard. After that I plan to run the same events and
+        jobs on real Kafka and Flink and benchmark the two side by side.
+      </p>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <div class="detail-section-label">Challenges &amp; Lessons Learned</div>
+    <div class="detail-body">
+      <p>
+        Fault tolerance is easy to claim and hard to prove, so I started testing my tests.
+        The recovery test crashes a job partway through and checks that every window count
+        still comes out exactly right. To make sure that test could actually catch a bug, I
+        broke alignment on purpose so operators saved their state on the first barrier without
+        waiting for the others. The test failed every run, then passed again once alignment
+        was back.
+      </p>
+      <p>
+        I did the same to keyed state and join buffers by making their restore do nothing.
+        The keyed state test caught it right away, but the join test didn't. Its sink kept
+        every result the failed attempt had sent before crashing, which hid the lost matches
+        whenever both sides happened to arrive before the failure. I switched the test to a
+        sink that only keeps results once a checkpoint barrier flushes it, like a
+        transactional sink, so the final answer has to come from restored state and replay
+        alone. With that change, the broken restore fails every run. The lesson I took away
+        is that a passing test only means something if you've seen it fail for the right
+        reason.
+      </p>
+      <p>
+        The other big lesson was how much the real systems hide. Small details like idle
+        partitions holding back watermarks, or a crash halfway through writing a checkpoint,
+        are things Flink handles for you. Building them myself made it clear why each of
+        those features exists.
+      </p>
+    </div>
+  </div>
+
+  <div class="detail-section">
+    <div class="detail-section-label">Tech Stack</div>
+    <div class="detail-stack">
+      <span class="tag">Java</span>
+      <span class="tag">Maven</span>
+      <span class="tag">TCP</span>
+      <span class="tag">HTTP</span>
+      <span class="tag">Gson</span>
+      <span class="tag">SQLite</span>
+      <span class="tag">JDBC</span>
+    </div>
+  </div>
+
+  <div class="detail-nav-footer">
+    <a href="../#projects" class="back-link">← Back to all projects</a>
+    <a href="https://github.com/dvdliu/doodle-room-analytics" target="_blank" class="detail-action secondary">GitHub →</a>
+  </div>
+
+</main>
+
+<script src="../script.js"></script>
+</body>
+</html>

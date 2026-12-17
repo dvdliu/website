@@ -1,0 +1,137 @@
+<svg viewBox="0 0 900 480" xmlns="http://www.w3.org/2000/svg" font-family="'Space Grotesk', 'Helvetica Neue', Arial, sans-serif">
+  <rect x="3" y="3" width="894" height="474" rx="18" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+
+  <text x="450" y="34" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="0.05em" fill="#6b6b65">THE WORD STATS JOB WITH CHECKPOINT 7 IN FLIGHT</text>
+
+  <!-- Checkpoint coordinator -->
+  <rect x="300" y="50" width="300" height="52" rx="12" fill="#7b8cff" stroke="#111111" stroke-width="2.5"/>
+  <text x="450" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#111111">Checkpoint coordinator</text>
+  <text x="450" y="91" text-anchor="middle" font-size="10.5" fill="#111111">writes chk-7.inprogress, then renames it to chk-7</text>
+
+  <path d="M 300 76 C 250 76, 232 96, 232 144" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  <text x="226" y="114" text-anchor="end" font-size="11" font-weight="700" fill="#111111">1. trigger checkpoint 7</text>
+  <path d="M 665 146 C 665 96, 650 76, 606 76" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  <text x="676" y="114" font-size="11" font-weight="700" fill="#111111">3. state, once aligned</text>
+
+  <!-- raw-events partitions -->
+  <rect x="24" y="126" width="112" height="228" rx="12" fill="#f5f0e3" stroke="#111111" stroke-width="2.5"/>
+  <text x="80" y="146" text-anchor="middle" font-size="13" font-weight="700" fill="#111111">raw-events</text>
+  <rect x="38" y="158" width="84" height="34" rx="6" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+  <text x="80" y="180" text-anchor="middle" font-size="11" fill="#111111">partition 0</text>
+  <rect x="38" y="228" width="84" height="34" rx="6" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+  <text x="80" y="250" text-anchor="middle" font-size="11" fill="#111111">partition 1</text>
+  <rect x="38" y="298" width="84" height="34" rx="6" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+  <text x="80" y="320" text-anchor="middle" font-size="11" fill="#111111">partition 2</text>
+
+  <!-- Partitions to sources -->
+  <path d="M 122 175 L 170 175" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 122 245 L 170 245" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <path d="M 122 315 L 170 315" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Sources -->
+  <g fill="#111111" text-anchor="middle">
+    <rect x="176" y="150" width="112" height="50" rx="10" fill="#ffd93d" stroke="#111111" stroke-width="2.5"/>
+    <text x="232" y="172" font-size="13" font-weight="700">source 0</text>
+    <text x="232" y="189" font-size="10">offset + watermark</text>
+    <rect x="176" y="220" width="112" height="50" rx="10" fill="#ffd93d" stroke="#111111" stroke-width="2.5"/>
+    <text x="232" y="242" font-size="13" font-weight="700">source 1</text>
+    <text x="232" y="259" font-size="10">offset + watermark</text>
+    <rect x="176" y="290" width="112" height="50" rx="10" fill="#ffd93d" stroke="#111111" stroke-width="2.5"/>
+    <text x="232" y="312" font-size="13" font-weight="700">source 2</text>
+    <text x="232" y="329" font-size="10">offset + watermark</text>
+  </g>
+
+  <!-- Sources to filters, with records and the B7 barrier -->
+  <g>
+    <path d="M 288 175 L 374 175" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <path d="M 288 245 L 374 245" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <path d="M 288 315 L 374 315" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+    <circle cx="306" cy="175" r="4.5" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+    <circle cx="352" cy="175" r="4.5" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+    <rect x="325" y="163" width="8" height="24" rx="2" fill="#111111"/>
+    <circle cx="306" cy="245" r="4.5" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+    <rect x="338" y="233" width="8" height="24" rx="2" fill="#111111"/>
+    <circle cx="358" cy="245" r="4.5" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+    <circle cx="312" cy="315" r="4.5" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+    <rect x="330" y="303" width="8" height="24" rx="2" fill="#111111"/>
+    <circle cx="354" cy="315" r="4.5" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+    <text x="329" y="157" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">B7</text>
+    <text x="331" y="140" text-anchor="middle" font-size="10.5" fill="#6b6b65">2. barrier flows</text>
+  </g>
+
+  <!-- Filters -->
+  <g fill="#111111" text-anchor="middle">
+    <rect x="380" y="150" width="112" height="50" rx="10" fill="#fdfaf3" stroke="#111111" stroke-width="2.5"/>
+    <text x="436" y="172" font-size="13" font-weight="700">filter 0</text>
+    <text x="436" y="189" font-size="10">TURN_ENDED only</text>
+    <rect x="380" y="220" width="112" height="50" rx="10" fill="#fdfaf3" stroke="#111111" stroke-width="2.5"/>
+    <text x="436" y="242" font-size="13" font-weight="700">filter 1</text>
+    <text x="436" y="259" font-size="10">TURN_ENDED only</text>
+    <rect x="380" y="290" width="112" height="50" rx="10" fill="#fdfaf3" stroke="#111111" stroke-width="2.5"/>
+    <text x="436" y="312" font-size="13" font-weight="700">filter 2</text>
+    <text x="436" y="329" font-size="10">TURN_ENDED only</text>
+  </g>
+
+  <!-- Filters to windows, hashed by word -->
+  <g stroke="#111111" stroke-width="1.6" fill="none">
+    <path d="M 492 175 L 594 175" marker-end="url(#arrow)"/>
+    <path d="M 492 175 L 594 245" marker-end="url(#arrow)"/>
+    <path d="M 492 175 L 594 315" marker-end="url(#arrow)"/>
+    <path d="M 492 245 L 594 175" marker-end="url(#arrow)"/>
+    <path d="M 492 245 L 594 245" marker-end="url(#arrow)"/>
+    <path d="M 492 245 L 594 315" marker-end="url(#arrow)"/>
+    <path d="M 492 315 L 594 175" marker-end="url(#arrow)"/>
+    <path d="M 492 315 L 594 245" marker-end="url(#arrow)"/>
+    <path d="M 492 315 L 594 315" marker-end="url(#arrow)"/>
+  </g>
+  <text x="546" y="140" text-anchor="middle" font-size="10.5" fill="#6b6b65">hash by word</text>
+
+  <!-- Windows -->
+  <g fill="#111111" text-anchor="middle">
+    <rect x="600" y="150" width="130" height="50" rx="10" fill="#6dc9c1" stroke="#111111" stroke-width="2.5"/>
+    <text x="665" y="172" font-size="13" font-weight="700">window 0</text>
+    <text x="665" y="189" font-size="10">1 minute, per word</text>
+    <rect x="600" y="220" width="130" height="50" rx="10" fill="#6dc9c1" stroke="#111111" stroke-width="2.5"/>
+    <text x="665" y="242" font-size="13" font-weight="700">window 1</text>
+    <text x="665" y="259" font-size="10">1 minute, per word</text>
+    <rect x="600" y="290" width="130" height="50" rx="10" fill="#6dc9c1" stroke="#111111" stroke-width="2.5"/>
+    <text x="665" y="312" font-size="13" font-weight="700">window 2</text>
+    <text x="665" y="329" font-size="10">1 minute, per word</text>
+  </g>
+
+  <!-- Windows to sink -->
+  <g stroke="#111111" stroke-width="2.5" fill="none">
+    <path d="M 730 175 C 755 175, 760 235, 774 240" marker-end="url(#arrow)"/>
+    <path d="M 730 245 L 774 245" marker-end="url(#arrow)"/>
+    <path d="M 730 315 C 755 315, 760 255, 774 250" marker-end="url(#arrow)"/>
+  </g>
+  <rect x="780" y="220" width="100" height="50" rx="10" fill="#ff8a5b" stroke="#111111" stroke-width="2.5"/>
+  <text x="830" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="#111111">SQLite sink</text>
+  <text x="830" y="259" text-anchor="middle" font-size="10" fill="#111111">upserts</text>
+
+  <!-- What each column does during the checkpoint -->
+  <g font-size="10.5" fill="#6b6b65" text-anchor="middle">
+    <text x="232" y="374">save their offsets,</text>
+    <text x="232" y="388">then send B7 downstream</text>
+    <text x="436" y="374">bounded input queues,</text>
+    <text x="436" y="388">a full one blocks upstream</text>
+    <text x="665" y="374">wait for B7 on every input,</text>
+    <text x="665" y="388">then save window state</text>
+    <text x="830" y="374">commits its</text>
+    <text x="830" y="388">transaction on B7</text>
+  </g>
+
+  <!-- Legend -->
+  <line x1="24" y1="414" x2="876" y2="414" stroke="#111111" stroke-width="1" stroke-dasharray="2 4"/>
+  <rect x="40" y="432" width="8" height="22" rx="2" fill="#111111"/>
+  <text x="58" y="448" font-size="11" fill="#111111">checkpoint barrier</text>
+  <circle cx="188" cy="443" r="4.5" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+  <text x="200" y="448" font-size="11" fill="#111111">record</text>
+  <text x="876" y="448" text-anchor="end" font-size="11" fill="#6b6b65">each box is one thread, parallelism 3 shown</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#111111"/>
+    </marker>
+  </defs>
+</svg>

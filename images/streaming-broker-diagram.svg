@@ -1,0 +1,87 @@
+<svg viewBox="0 0 900 470" xmlns="http://www.w3.org/2000/svg" font-family="'Space Grotesk', 'Helvetica Neue', Arial, sans-serif">
+  <rect x="3" y="3" width="894" height="464" rx="18" fill="#fdfaf3" stroke="#111111" stroke-width="2"/>
+
+  <text x="450" y="40" text-anchor="middle" font-size="13" font-weight="700" letter-spacing="0.05em" fill="#6b6b65">ONE PARTITION OF THE LOG BROKER</text>
+
+  <!-- Producer -->
+  <rect x="24" y="145" width="140" height="96" rx="14" fill="#ffd93d" stroke="#111111" stroke-width="2.5"/>
+  <text x="94" y="180" text-anchor="middle" font-size="15" font-weight="700" fill="#111111">Producer</text>
+  <text x="94" y="200" text-anchor="middle" font-size="11" fill="#111111">batches per partition</text>
+  <text x="94" y="216" text-anchor="middle" font-size="11" fill="#111111">key = room code</text>
+  <text x="199" y="180" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">PRODUCE</text>
+  <path d="M 166 192 L 228 192" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <!-- Broker panel -->
+  <rect x="236" y="66" width="450" height="374" rx="14" fill="#f5f0e3" stroke="#111111" stroke-width="2.5"/>
+  <text x="256" y="94" font-size="15" font-weight="700" fill="#111111">Broker</text>
+  <text x="256" y="112" font-size="11" fill="#6b6b65">topic game-events, partition 0</text>
+  <text x="256" y="134" font-size="10.5" fill="#6b6b65">append-only log in segments, every record checksummed</text>
+
+  <!-- Segment 0: offsets 0 to 6 -->
+  <g font-size="11" font-weight="700" text-anchor="middle" fill="#111111">
+    <rect x="256" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="271" y="189">0</text>
+    <rect x="286" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="301" y="189">1</text>
+    <rect x="316" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="331" y="189">2</text>
+    <rect x="346" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="361" y="189">3</text>
+    <rect x="376" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="391" y="189">4</text>
+    <rect x="406" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="421" y="189">5</text>
+    <rect x="436" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="451" y="189">6</text>
+  </g>
+  <text x="256" y="156" font-size="10.5" font-weight="700" fill="#111111">...000.log (full)</text>
+
+  <!-- Segment 1: offsets 7 to 11, then the next append -->
+  <g font-size="11" font-weight="700" text-anchor="middle" fill="#111111">
+    <rect x="482" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="497" y="189">7</text>
+    <rect x="512" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="527" y="189">8</text>
+    <rect x="542" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="557" y="189">9</text>
+    <rect x="572" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="587" y="189">10</text>
+    <rect x="602" y="164" width="30" height="40" rx="4" fill="#fdfaf3" stroke="#111111" stroke-width="2"/><text x="617" y="189">11</text>
+  </g>
+  <rect x="636" y="164" width="30" height="40" rx="4" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="651" y="156" text-anchor="middle" font-size="10.5" fill="#6b6b65">next</text>
+  <text x="482" y="156" font-size="10.5" font-weight="700" fill="#111111">...007.log (active)</text>
+
+  <!-- Sparse indexes -->
+  <rect x="256" y="270" width="170" height="62" rx="10" fill="#6dc9c1" stroke="#111111" stroke-width="2"/>
+  <text x="341" y="290" text-anchor="middle" font-size="12" font-weight="700" fill="#111111">...000.index</text>
+  <text x="341" y="308" text-anchor="middle" font-size="10.5" fill="#111111">offset 0 at byte 0</text>
+  <text x="341" y="323" text-anchor="middle" font-size="10.5" fill="#111111">offset 4 at byte 4096</text>
+  <path d="M 300 270 L 274 208" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  <path d="M 380 270 L 391 208" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+
+  <rect x="482" y="270" width="170" height="62" rx="10" fill="#6dc9c1" stroke="#111111" stroke-width="2"/>
+  <text x="567" y="290" text-anchor="middle" font-size="12" font-weight="700" fill="#111111">...007.index</text>
+  <text x="567" y="308" text-anchor="middle" font-size="10.5" fill="#111111">offset 7 at byte 0</text>
+  <text x="567" y="323" text-anchor="middle" font-size="10.5" fill="#111111">offset 10 at byte 4096</text>
+  <path d="M 520 270 L 500 208" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  <path d="M 600 270 L 588 208" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  <text x="461" y="352" text-anchor="middle" font-size="10.5" fill="#6b6b65">sparse index, about one entry per 4 KB, small enough to keep in memory</text>
+
+  <!-- Consumer offsets topic -->
+  <rect x="256" y="366" width="410" height="58" rx="12" fill="#ff8a5b" stroke="#111111" stroke-width="2.5"/>
+  <text x="461" y="390" text-anchor="middle" font-size="13" font-weight="700" fill="#111111">__consumer_offsets</text>
+  <text x="461" y="409" text-anchor="middle" font-size="11" fill="#111111">committed offsets live in the broker's own log, replayed on restart</text>
+
+  <!-- Consumers -->
+  <rect x="716" y="118" width="158" height="62" rx="12" fill="#7b8cff" stroke="#111111" stroke-width="2.5"/>
+  <text x="795" y="144" text-anchor="middle" font-size="14" font-weight="700" fill="#111111">Consumer A</text>
+  <text x="795" y="163" text-anchor="middle" font-size="11" fill="#111111">next read is offset 9</text>
+  <path d="M 716 160 C 690 165, 690 236, 650 236 L 575 236 C 562 236, 557 228, 557 214" fill="none" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="795" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#111111">FETCH, long poll</text>
+
+  <rect x="716" y="226" width="158" height="62" rx="12" fill="#7b8cff" stroke="#111111" stroke-width="2.5"/>
+  <text x="795" y="252" text-anchor="middle" font-size="14" font-weight="700" fill="#111111">Consumer B</text>
+  <text x="795" y="271" text-anchor="middle" font-size="11" fill="#111111">next read is offset 3</text>
+  <path d="M 716 252 L 400 252 C 375 252, 361 242, 361 214" fill="none" stroke="#111111" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+  <path d="M 795 288 C 795 350, 740 395, 672 395" fill="none" stroke="#111111" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)"/>
+  <text x="826" y="336" text-anchor="middle" font-size="11" font-weight="700" fill="#111111">commit</text>
+  <text x="795" y="440" text-anchor="middle" font-size="10.5" fill="#6b6b65">a consumer's whole state</text>
+  <text x="795" y="454" text-anchor="middle" font-size="10.5" fill="#6b6b65">is one offset per partition</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="4" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#111111"/>
+    </marker>
+  </defs>
+</svg>
