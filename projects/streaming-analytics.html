@@ -167,7 +167,7 @@
     <div class="detail-section-label">The Analytics Pipeline</div>
     <div class="detail-body">
       <p>
-        This is the part that knows about games. Doodle Room's server and the AI player post
+        To use the broker and data stream systems above, I applied these systems to process events from strokes and guesses from Doodle Room. Doodle Room's server and the AI player post
         batches of JSON events to an HTTP ingest gateway. The gateway only checks the shared
         envelope against a schema file, like a known source and type, an event id, a room code,
         and a recent event time, then produces each event to a <code>raw-events</code> topic
