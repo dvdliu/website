@@ -1016,6 +1016,14 @@ section:last-child { border-bottom: none; }
 
 .detail-body p + p { margin-top: 14px; }
 
+/* Results tables on project pages, in the site's own colors so they follow the theme. */
+.detail-table-wrap { overflow-x: auto; margin: 24px 0; }
+.detail-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.detail-table th, .detail-table td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: right; white-space: nowrap; }
+.detail-table th:first-child, .detail-table td:first-child { text-align: left; }
+.detail-table th { color: var(--ink-muted); font-weight: 500; font-family: var(--mono); font-size: 12px; }
+.detail-table-note { color: var(--ink-muted); font-size: 13px; margin-top: -12px; }
+
 .detail-stack {
   display: flex;
   flex-wrap: wrap;

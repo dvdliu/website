@@ -21,7 +21,7 @@
 
 <main class="detail-main">
 
-  <div class="detail-status">In Progress</div>
+  <div class="detail-status">Completed, Dec 2026</div>
   <h1 class="detail-title">Streaming Analytics Platform</h1>
   <p class="detail-tagline">
     A Kafka-style log broker and a Flink-style stream processor, both built from scratch in
@@ -64,7 +64,7 @@
     <div class="detail-body">
       <p>
         Most of the time Kafka and Flink are black boxes you configure. I wanted to know
-        what's actually inside them, so I'm building smaller versions of both and pointing
+        what's actually inside them, so I built smaller versions of both and pointed
         them at data I care about. Doodle Room sends an event for every turn, guess, and
         stroke, and the AI player reports how long Claude took and what each guess cost. That
         gives the pipeline real, messy input with duplicates and late events, instead of a
@@ -219,9 +219,69 @@
         drawing fills in, and the AI does worse on hard words. It can also mix in malformed
         events, duplicates, and late events, and a seed makes every run repeatable.
       </p>
+    </div>
+  </div>
+
+  <div class="detail-section" id="benchmarks">
+    <div class="detail-section-label">Benchmarks Against Kafka and Flink</div>
+    <div class="detail-body">
       <p>
-        Next up is running the same events and jobs on real Kafka and Flink and benchmarking
-        the two side by side.
+        Building a copy of something only means much if you measure it against the real thing.
+        So the same workloads run against the official Apache Kafka 3.7.1 and Apache Flink 1.19.1
+        releases, on the same laptop, one system at a time. One harness drives both brokers,
+        with mini-stream's client on one side and Kafka's own client on the other, so only the
+        client calls differ. Every number below is the median of three runs after a warm up.
+      </p>
+      <div class="detail-table-wrap">
+        <table class="detail-table">
+          <thead><tr><th>Broker workload</th><th>mini-stream</th><th>Kafka 3.7.1</th></tr></thead>
+          <tbody>
+            <tr><td>Produce, batches of 1,000</td><td>704,000 records/s</td><td>2,478,000 records/s</td></tr>
+            <tr><td>Produce, batches of 100</td><td>495,000 records/s</td><td>1,948,000 records/s</td></tr>
+            <tr><td>Consume from the start</td><td>1,964,000 records/s</td><td>647,000 records/s</td></tr>
+            <tr><td>Send to receive, p50</td><td>0.04 ms</td><td>0.3 ms</td></tr>
+            <tr><td>Send to receive, p99</td><td>14.7 ms</td><td>18.7 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="detail-table-note">One broker each, 4 partitions, 1 GB heap, 200 byte records, Apple M3 with 8 GB.</p>
+      <p>
+        Kafka produces about three times faster. Its producer packs records into compact binary
+        batches, while mini-stream encodes each record on its own. mini-stream's consumer reads
+        faster here, but it also does much less per record than Kafka's client, which checks and
+        decodes whole batches, so I don't read that as mini-stream being the faster system.
+        Latency is close.
+      </p>
+      <p>
+        For the engines, both run the same job, keyed by word into one second event time windows,
+        each embedded in one JVM. Each engine makes its own input from the same numbers so no
+        broker is involved, and every run must count exactly 50 million turns into the same
+        30,000 window results, so a fast but wrong run can't make the table.
+      </p>
+      <div class="detail-table-wrap">
+        <table class="detail-table">
+          <thead><tr><th>Events per second</th><th>1 subtask</th><th>2 subtasks</th><th>4 subtasks</th></tr></thead>
+          <tbody>
+            <tr><td>mini-stream</td><td>4.25 M</td><td>5.39 M</td><td>6.19 M</td></tr>
+            <tr><td>Flink 1.19.1</td><td>3.41 M</td><td>5.91 M</td><td>7.22 M</td></tr>
+            <tr><td>mini-stream, checkpoint every second</td><td>4.36 M</td><td>5.24 M</td><td>6.02 M</td></tr>
+            <tr><td>Flink 1.19.1, checkpoint every second</td><td>3.43 M</td><td>5.63 M</td><td>6.31 M</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        mini-stream leads with one subtask, but for a reason that doesn't carry over to real use.
+        It hands records between threads by reference, while Flink serializes every record that
+        crosses the keyBy, because the same code sends records between machines in a real
+        cluster. Flink scales better as subtasks are added and leads at two and four.
+      </p>
+      <p>
+        The first numbers I got were wrong in ways that flattered mini-stream. Kafka's consumer
+        joined a consumer group, which waits about three seconds before reading, so Kafka looked
+        thirty times slower at reading and had a 2.4 second p99. The timers also counted client
+        start up, which is nearly free for mini-stream but not for Kafka, and single runs swung by
+        up to six times. Fixing those three things changed the story more than any code change
+        did.
       </p>
     </div>
   </div>
@@ -267,6 +327,8 @@
       <span class="tag">Gson</span>
       <span class="tag">SQLite</span>
       <span class="tag">JDBC</span>
+      <span class="tag">Apache Kafka</span>
+      <span class="tag">Apache Flink</span>
     </div>
   </div>
 
